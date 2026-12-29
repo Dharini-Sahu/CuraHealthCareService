@@ -8,7 +8,7 @@ public class ReadConfig {
 	// Create object of properties class
 	Properties properties;
 
-	String path = "C:\\Users\\HT\\eclipse-workspace\\CuraHealthCareService\\Configuration\\Config.properties";
+	String path = System.getProperty("user.dir") + "/Configuration/Config.properties";
 
 	// create a constructor
 	public ReadConfig() {

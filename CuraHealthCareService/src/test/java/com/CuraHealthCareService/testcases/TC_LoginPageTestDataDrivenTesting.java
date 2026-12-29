@@ -1,6 +1,6 @@
 package com.CuraHealthCareService.testcases;
 
-import org.openqa.selenium.NoAlertPresentException;
+import org.testng.Assert;
 import org.testng.annotations.*;
 
 import com.CuraHealthCareService.pageobject.LoginPage;
@@ -20,23 +20,21 @@ public class TC_LoginPageTestDataDrivenTesting extends BaseClass {
 		loginPage.enterPassword(Password);
 		logger.info("Password Entered");
 		loginPage.clickLoginBtn();
-		logger.info("Login Successful");
 
-		// accept alert
-		try {
-			driver.switchTo().alert().accept();
-		} catch (NoAlertPresentException e) {
-			System.out.println("No alert popped up. Continue ....");
+		boolean validUser = Username.equals("John Doe") && Password.equals("ThisIsNotAPassword");
+		if (validUser) {
+			MakeAppointmentPage makeappntmnt = new MakeAppointmentPage(driver);
+			Assert.assertTrue(makeappntmnt.isFormDisplayed(), "Valid user could not log in");
+			loginPage.clickHamburgerIcon();
+			makeappntmnt.clickLogoutLink();
+		} else {
+			Assert.assertTrue(loginPage.isLoginErrorShown(), "No error for wrong credentials");
 		}
-
-		loginPage.clickHamburgerIcon();
-		MakeAppointmentPage makeappntmnt = new MakeAppointmentPage(driver);
-		makeappntmnt.clickLogoutLink();
 	}
 
 	@DataProvider(name = "LoginDataProvider")
 	public String[][] LoginDataProvider() {
-		String fileName = System.getProperty("user.dir") + "\\TestData\\CuraHealthCareService Test Plan.xlsx";
+		String fileName = System.getProperty("user.dir") + "/TestData/CuraHealthCareService Test Plan.xlsx";
 
 		int ttlRows = ReadExcelFile.getRowCount(fileName, "TestData");
 		int ttlColumns = ReadExcelFile.getColCount(fileName, "TestData");

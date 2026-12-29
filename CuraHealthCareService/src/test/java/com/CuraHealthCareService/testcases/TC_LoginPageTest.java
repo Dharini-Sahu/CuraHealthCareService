@@ -1,9 +1,10 @@
 package com.CuraHealthCareService.testcases;
 
+import org.testng.Assert;
 import org.testng.annotations.*;
 
 import com.CuraHealthCareService.pageobject.LoginPage;
-//import com.CuraHealthCareService.pageobject.MakeAppointmentPage;
+import com.CuraHealthCareService.pageobject.MakeAppointmentPage;
 
 public class TC_LoginPageTest extends BaseClass {
 
@@ -18,6 +19,7 @@ public class TC_LoginPageTest extends BaseClass {
 		loginPage.enterPassword("ThisIsNotAPassword");
 		logger.info("Password Entered");
 		loginPage.clickLoginBtn();
+		Assert.assertTrue(new MakeAppointmentPage(driver).isFormDisplayed(), "Login failed");
 		logger.info("Login Successful");
 	}
 }

@@ -2,7 +2,7 @@ package com.CuraHealthCareService.testcases;
 
 import org.testng.annotations.Test;
 
-import junit.framework.Assert;
+import org.testng.Assert;
 
 public class TC_HomePageTest extends BaseClass {
 
@@ -10,7 +10,7 @@ public class TC_HomePageTest extends BaseClass {
 	public void verifyHomePgload() {
 		
 		System.out.println("Title : " + driver.getTitle());
-		Assert.assertEquals("CURA Healthcare Service", driver.getTitle());
+		Assert.assertEquals(driver.getTitle(), "CURA Healthcare Service");
 		logger.info("Title fetched.");
 	}
 }

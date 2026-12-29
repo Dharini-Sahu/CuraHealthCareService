@@ -1,13 +1,18 @@
 package com.CuraHealthCareService.pageobject;
 
+import java.time.Duration;
 import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.ElementClickInterceptedException;
+import org.openqa.selenium.Keys;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
 import org.openqa.selenium.support.PageFactory;
 import org.openqa.selenium.support.ui.Select;
+import org.openqa.selenium.support.ui.WebDriverWait;
 
 public class MakeAppointmentPage {
 	WebDriver ldriver;
@@ -79,16 +84,14 @@ public class MakeAppointmentPage {
 		InputDate.click();
 	}
 
-	@FindBy(className = "datepicker-days")
-	WebElement Calendar;
-
+	// typing the date also works when tomorrow is in the next month
 	public void selectTomorrowDate() {
-		LocalDate tomorrow = LocalDate.now().plusDays(1);
-		int day = tomorrow.getDayOfMonth();
+		String tomorrow = LocalDate.now().plusDays(1).format(DateTimeFormatter.ofPattern("dd/MM/yyyy"));
+		InputDate.sendKeys(tomorrow, Keys.TAB);
+	}
 
-		WebElement dateCell = Calendar.findElement(
-				By.xpath("//td[not(contains(@class,'old')) and not(contains(@class,'new')) and text()='" + day + "']"));
-		dateCell.click();
+	public boolean isFormDisplayed() {
+		return !ldriver.findElements(By.id("btn-book-appointment")).isEmpty();
 	}
 
 	public String getSelectedDate() {
@@ -127,6 +130,12 @@ public class MakeAppointmentPage {
 	WebElement LogoutLink;
 	
 	public void clickLogoutLink() {
-		LogoutLink.click();
+		// the side menu slides in, so retry until the click lands
+		new WebDriverWait(ldriver, Duration.ofSeconds(10))
+				.ignoring(ElementClickInterceptedException.class)
+				.until(d -> {
+					LogoutLink.click();
+					return true;
+				});
 	}
 }

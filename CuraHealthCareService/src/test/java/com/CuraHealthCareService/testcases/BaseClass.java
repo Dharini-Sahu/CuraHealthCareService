@@ -1,17 +1,12 @@
 package com.CuraHealthCareService.testcases;
 
-import java.io.File;
-import java.io.IOException;
 import java.time.Duration;
 import org.apache.logging.log4j.Logger;
-import org.openqa.selenium.OutputType;
-import org.openqa.selenium.TakesScreenshot;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.edge.EdgeDriver;
 import org.openqa.selenium.firefox.FirefoxDriver;
 import org.testng.annotations.*;
-import org.apache.commons.io.FileUtils;
 import org.apache.logging.log4j.LogManager;
 import com.CuraHealthCareService.utilities.ReadConfig;
 
@@ -26,7 +21,7 @@ public class BaseClass {
 	public static WebDriver driver;
 	public static Logger logger;
 
-	@BeforeClass
+	@BeforeMethod(alwaysRun = true)
 	public void setup() {
 
 		switch (browser.toLowerCase()) {
@@ -46,8 +41,7 @@ public class BaseClass {
 			break;
 
 		default:
-			driver = null;
-			break;
+			throw new RuntimeException("Unsupported browser: " + browser);
 		}
 		// implicit wait for 10 seconds
 		driver.manage().timeouts().implicitlyWait(Duration.ofSeconds(10));
@@ -59,34 +53,9 @@ public class BaseClass {
 		logger.info("Home Page Loaded Succcessfully");
 	}
 
-	@AfterClass
+	@AfterMethod(alwaysRun = true)
 	// Tear down method to close driver
 	public void tearDown() {
 		driver.quit();
 	}
-
-	public void captureScreenshot(WebDriver driver, String testName) throws IOException {
-		// Step1 : Convert webdriver object to Take Screenshot interface
-		TakesScreenshot screenshot = ((TakesScreenshot) driver);
-
-		// Step2 : Call getScreenshotAs method to create image file
-		File src = screenshot.getScreenshotAs(OutputType.FILE);
-
-		File dest = new File(System.getProperty("user.dir") + "\\Screenshots\\" + testName + ".png");
-
-		// Step 3 : Copy image file to destination
-		FileUtils.copyFile(src, dest);
-	}
-	
-	/*@AfterMethod
-	public void takeScreenshotOnFailure(org.testng.ITestResult result) {
-		if (result.getStatus() == org.testng.ITestResult.FAILURE) {
-			try {
-				captureScreenshot(driver, result.getName());
-				logger.info("Screenshot captured for failed test: " + result.getName());
-			} catch (Exception e) {
-				logger.error("Failed to capture screenshot for test: " + result.getName(), e);
-			}
-		}
-	}*/
 }

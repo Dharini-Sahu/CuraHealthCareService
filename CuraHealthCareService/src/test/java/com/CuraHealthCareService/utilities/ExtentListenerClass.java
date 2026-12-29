@@ -1,13 +1,15 @@
 package com.CuraHealthCareService.utilities;
 
-import java.io.File;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 
+import org.openqa.selenium.OutputType;
+import org.openqa.selenium.TakesScreenshot;
 import org.testng.ITestContext;
 import org.testng.ITestListener;
 import org.testng.ITestResult;
 
+import com.CuraHealthCareService.testcases.BaseClass;
 import com.aventstack.extentreports.ExtentReports;
 import com.aventstack.extentreports.ExtentTest;
 import com.aventstack.extentreports.Status;
@@ -24,7 +26,7 @@ public class ExtentListenerClass implements ITestListener {
 
 	public void configureReport() {
 		ReadConfig readConfig = new ReadConfig();
-		String timestamp = new SimpleDateFormat("yyyy.mm.dd.hh.mm.ss").format(new Date());
+		String timestamp = new SimpleDateFormat("yyyy.MM.dd.HH.mm.ss").format(new Date());
 		String reportName = "MyStoreTestReport-" + timestamp + ".html";
 		htmlReporter = new ExtentSparkReporter(System.getProperty("user.dir") + "//Reports//" + reportName);
 		reports = new ExtentReports();
@@ -64,17 +66,13 @@ public class ExtentListenerClass implements ITestListener {
 		test.log(Status.FAIL,
 				MarkupHelper.createLabel("Name of the failed test case is: " + Result.getName(), ExtentColor.RED));
 
-		// screenshots
-		String screenShotPath = System.getProperty("user.dir") + "\\Screenshots\\" + Result.getName() + ".png";
+		test.fail(Result.getThrowable());
 
-		File screenShotFile = new File(screenShotPath);
-
-		if (screenShotFile.exists()) {
-			test.fail("Captured Screenshot is below:" + test.addScreenCaptureFromPath(screenShotPath));
+		// take the screenshot here, while the browser is still open
+		if (BaseClass.driver != null) {
+			String image = ((TakesScreenshot) BaseClass.driver).getScreenshotAs(OutputType.BASE64);
+			test.addScreenCaptureFromBase64String(image);
 		}
-
-		// test.addScreenCaptureFromPath(null)
-
 	}
 
 	// When Test case get Skipped, this method is called.

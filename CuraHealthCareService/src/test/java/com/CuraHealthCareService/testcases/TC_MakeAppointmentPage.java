@@ -1,11 +1,11 @@
 package com.CuraHealthCareService.testcases;
 
-import java.time.Duration;
 
-import org.openqa.selenium.NoAlertPresentException;
+import org.testng.Assert;
+import org.testng.annotations.Test;
+import java.time.Duration;
 import org.openqa.selenium.support.ui.ExpectedConditions;
 import org.openqa.selenium.support.ui.WebDriverWait;
-import org.testng.annotations.Test;
 
 import com.CuraHealthCareService.pageobject.LoginPage;
 import com.CuraHealthCareService.pageobject.MakeAppointmentPage;
@@ -25,31 +25,19 @@ public class TC_MakeAppointmentPage extends BaseClass {
 		loginPage.enterPassword("ThisIsNotAPassword");
 		logger.info("Password Entered");
 		loginPage.clickLoginBtn();
-		logger.info("Login Successful");
-		
-		//accept alert
-		try {
-		    WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(10));
-		    wait.until(ExpectedConditions.alertIsPresent());
-		    driver.switchTo().alert().accept();
-		    logger.info("Alert accepted.");
-		} catch (Exception e) {
-		    logger.info("No alert popped up. Continue ....");
-		}
 
-		/*MakeAppointmentPage makeappntmnt = new MakeAppointmentPage(driver);
+		MakeAppointmentPage makeappntmnt = new MakeAppointmentPage(driver);
+		Assert.assertTrue(makeappntmnt.isFormDisplayed(), "Login failed");
 
 		makeappntmnt.selectTokyo();
-		logger.info("Tokyo selected");
 		makeappntmnt.clickMedicareRadioBtn();
-		logger.info("Medicare Radio button selected");
-		makeappntmnt.clickDateField();
-		logger.info("Date clicked");
 		makeappntmnt.selectTomorrowDate();
-		logger.info("Date selected");
 		makeappntmnt.enterComment("Booked appointment for tomorrow.");
-		logger.info("Comment entered");
 		makeappntmnt.clickBookAppointmentBtn();
-		logger.info("Clickedd Book Appointment button");*/
+		new WebDriverWait(driver, Duration.ofSeconds(10))
+				.withMessage("Appointment not booked")
+				.until(ExpectedConditions.urlContains("#summary"));
+		//Assert.assertTrue(driver.getCurrentUrl().contains("#summary"), "Appointment not booked");
+		logger.info("Appointment booked");
 	}
 }

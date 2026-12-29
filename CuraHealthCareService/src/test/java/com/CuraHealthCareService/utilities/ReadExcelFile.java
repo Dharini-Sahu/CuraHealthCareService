@@ -22,7 +22,7 @@ public class ReadExcelFile {
 
 			workBook.close();
 
-			return cell.getStringCellValue();
+			return new org.apache.poi.ss.usermodel.DataFormatter().formatCellValue(cell);
 
 		} catch (Exception e) {
 			return "";

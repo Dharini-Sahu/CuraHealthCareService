@@ -1,5 +1,6 @@
 package com.CuraHealthCareService.pageobject;
 
+import org.openqa.selenium.By;
 import org.openqa.selenium.WebDriver;
 import org.openqa.selenium.WebElement;
 import org.openqa.selenium.support.FindBy;
@@ -63,6 +64,10 @@ public class LoginPage {
 
 	@FindBy(xpath = "//button[@id='btn-login']")
 	WebElement LoginBtn;
+
+	public boolean isLoginErrorShown() {
+		return !ldriver.findElements(By.cssSelector("p.text-danger")).isEmpty();
+	}
 
 	public void clickLoginBtn() {
 		LoginBtn.click();
